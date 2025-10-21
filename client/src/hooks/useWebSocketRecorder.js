@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 
-export default function useWebSocketRecorder(wsUrl) {
+export default function useWebSocketRecorder(wsUrl, onRecordingComplete) {
   const [isRecording, setIsRecording] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [partial, setPartial] = useState("");
@@ -36,7 +36,7 @@ export default function useWebSocketRecorder(wsUrl) {
       }
     };
 
-    recorder.start(1000); // send chunks every 1s
+    recorder.start(1000); 
   }
 
   function stopRecording() {
@@ -48,6 +48,12 @@ export default function useWebSocketRecorder(wsUrl) {
       wsRef.current.close();
     }
     setIsRecording(false);
+    setTranscript("");
+    setPartial("");
+    
+    if (onRecordingComplete) {
+      onRecordingComplete();
+    }
   }
 
   function arrayBufferToBase64(buffer) {
