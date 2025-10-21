@@ -20,7 +20,11 @@ export async function sendFileToCloudflare(filePath) {
   try {
     if (ext === ".webm" || ext === ".ogg") {
       const out = filePath.replace(ext, ".mp3");
-      await convertWebmToMp3(filePath, out);
+      const result = await convertWebmToMp3(filePath, out);
+      if (result.error) {
+        console.log("Skipping invalid audio:", result.message);
+        throw new Error("Invalid audio file");
+      }
       uploadPath = out;
       tempConverted = out;
     }

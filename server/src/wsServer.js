@@ -25,7 +25,7 @@ export function createWSServer(server) {
           const buf = Buffer.from(parsed.data, "base64");
           sessions[sessionId].chunks.push(buf);
 
-          if (sessions[sessionId].chunks.length >= 6) {
+          if (sessions[sessionId].chunks.length >= 3) {
             await flushChunksAndTranscribe(sessionId, ws, false);
           }
         } else if (parsed.type === "final") {

@@ -23,7 +23,10 @@ export default function useWebSocketRecorder(wsUrl, onRecordingComplete) {
       }
     };
 
-    const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+    const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+      ? "audio/webm;codecs=opus"
+      : "audio/webm";
+    const recorder = new MediaRecorder(stream, { mimeType });
     mediaRecorderRef.current = recorder;
     setIsRecording(true);
 
@@ -36,11 +39,11 @@ export default function useWebSocketRecorder(wsUrl, onRecordingComplete) {
       }
     };
 
-    recorder.start(1000); 
+    recorder.start(6000);
   }
 
   function stopRecording() {
-    if (mediaRecorderRef.current) {
+    if (mediaRecorderRef.current?.state !== "inactive") {
       mediaRecorderRef.current.stop();
     }
     if (wsRef.current) {
@@ -48,21 +51,14 @@ export default function useWebSocketRecorder(wsUrl, onRecordingComplete) {
       wsRef.current.close();
     }
     setIsRecording(false);
-    setTranscript("");
-    setPartial("");
-    
-    if (onRecordingComplete) {
-      onRecordingComplete();
-    }
+    if (onRecordingComplete) onRecordingComplete();
   }
 
   function arrayBufferToBase64(buffer) {
     let binary = "";
     const bytes = new Uint8Array(buffer);
-    const chunkSize = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-      const chunk = bytes.subarray(i, i + chunkSize);
-      binary += String.fromCharCode.apply(null, chunk);
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     }
     return btoa(binary);
   }

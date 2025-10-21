@@ -9,6 +9,7 @@ export default function TranscriptList({ refreshTrigger, onNewTranscript }) {
   const fetchTranscripts = async () => {
     try {
       setIsLoading(true);
+      // const res = await axios.get("http://localhost:4000/api/transcripts");
       const res = await axios.get("https://speech-to-text-ai-whzk.onrender.com/api/transcripts");
       const transcripts = res.data || [];
       setList(transcripts);
