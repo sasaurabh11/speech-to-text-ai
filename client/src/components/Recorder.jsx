@@ -7,7 +7,8 @@ export default function Recorder() {
   const [latestTranscript, setLatestTranscript] = useState(null);
 
   const { isRecording, transcript, startRecording, stopRecording, partial } =
-    useWebSocketRecorder("ws://localhost:4000", handleRecordingComplete);
+    useWebSocketRecorder("wss://speech-to-text-ai-whzk.onrender.com", handleRecordingComplete);
+    // useWebSocketRecorder("ws://localhost:4000", handleRecordingComplete);
 
   function handleRecordingComplete() {
     setRefreshTrigger(prev => prev + 1);
